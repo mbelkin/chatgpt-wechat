@@ -1,0 +1,34 @@
+name: build
+on: workflow_dispatch
+env:
+  WX_REF: main   # replace with a commit hash you have reviewed
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - {os: windows-latest, name: windows, exe: .exe}
+          - {os: macos-latest, name: mac-apple-silicon, exe: ""}
+          - {os: macos-15-intel, name: mac-intel, exe: ""}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {repository: kylexlau/wx-cli, ref: "${{ env.WX_REF }}", path: wx-cli}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: cargo build --release --manifest-path wx-cli/Cargo.toml
+      - run: pip install pyinstaller && pyinstaller --onefile --name wx-mcp src/wx_mcp.py
+      - run: |
+          mkdir -p plugin/server plugin/bin
+          cp dist/wx-mcp${{ matrix.exe }} plugin/server/
+          cp wx-cli/target/release/wx${{ matrix.exe }} plugin/bin/
+          cp wx-cli/LICENSE plugin/bin/wx-cli-LICENSE
+          if [ "${{ matrix.name }}" = windows ]; then
+            rm plugin/install.command; (cd plugin && 7z a ../wechat-${{ matrix.name }}.zip .)
+          else
+            rm plugin/install.bat; (cd plugin && zip -r ../wechat-${{ matrix.name }}.zip .)
+          fi
+      - uses: actions/upload-artifact@v4
+        with: {name: "wechat-${{ matrix.name }}", path: "wechat-${{ matrix.name }}.zip"}
