@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "wechat",
+  "version": "0.1.0",
+  "description": "Search and summarize the WeChat messages on this computer.",
+  "extensions": {"com.openai": {"interface": {
+    "displayName": "WeChat",
+    "shortDescription": "Ask about your WeChat messages",
+    "category": "Productivity",
+    "defaultPrompt": ["What are my unread WeChat messages?"]
+  }}}
+}
